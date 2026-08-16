@@ -5,12 +5,15 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:WpfApp1"
         xmlns:model="clr-namespace:WpfApp1.Model"
+        xmlns:shaders="clr-namespace:WpfApp1.Shaders"
         xmlns:sys="clr-namespace:System;assembly=System.Runtime"
         mc:Ignorable="d"
         Title="Noise Texture Editor" Height="450" Width="800">
 
+    <Window.Resources>
+        <shaders:PerlinShaderEffect x:Key="perlin" Threshold="0.25" BlankColor="Orange"/>
+    </Window.Resources>
     <!--<Window.DataContext>
-        <local:NoiseTypes/>
     </Window.DataContext>-->
 
     <Grid>
@@ -20,7 +23,7 @@
         </Grid.ColumnDefinitions>
 
         <!--Texture properties toolbar-->
-        <StackPanel Grid.Column="0">
+        <StackPanel Grid.Column="0" Margin="20">
             
             <!--resources-->
             <StackPanel.Resources>
@@ -31,12 +34,28 @@
                         <x:Type TypeName="model:NoiseTypes"/>
                     </ObjectDataProvider.MethodParameters>
                 </ObjectDataProvider>
-                            
+
                 <Style TargetType="Label">
                     <Setter Property="MinWidth" Value="100"/>
+                    <Setter Property="HorizontalAlignment" Value="Stretch"/>
                     <Setter Property="VerticalAlignment" Value="Center"/>
                     <Setter Property="FontFamily" Value="Cascadia Mono"/>
                     <Setter Property="FontSize" Value="12"/>
+                </Style>
+
+                <!--Texture size x/y label-->
+                <Style TargetType="Label" x:Key="texSizeBoxLabel" BasedOn="{StaticResource {x:Type Label}}">
+                    <Setter Property="MinWidth" Value="0"/>
+                    <Setter Property="Width" Value="25"/>
+                </Style>
+
+                <!--Header label-->
+                <Style TargetType="Label" x:Key="headerLabel" BasedOn="{StaticResource {x:Type Label}}">
+                    <Setter Property="MinWidth" Value="200"/>
+                    <Setter Property="FontSize" Value="16"/>
+                    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                    <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                    <Setter Property="FontWeight" Value="Bold"/>
                 </Style>
 
                 <Style TargetType="TextBox">
@@ -54,18 +73,18 @@
 
             </StackPanel.Resources>
 
-            <Label Width="200" FontWeight="Bold">Texture properties</Label>
+            <Label Style="{StaticResource headerLabel}">Texture properties</Label>
 
             <!--Texture size-->
             <DockPanel LastChildFill="False">
                 <Label>Texture size</Label>
-                <Label>x:</Label>
-                <TextBox x:Name="sizeXText" InputScope="Number" Text="512" TextChanged="SizeX_ValueChanged" MinWidth="20"></TextBox>
-                <Label>y:</Label>
-                <TextBox x:Name="sizeYText" InputScope="Number" Text="512" TextChanged="SizeY_ValueChanged" MinWidth="20" ></TextBox>
+                <Label Style="{StaticResource texSizeBoxLabel}">x:</Label>
+                <TextBox x:Name="sizeXText" InputScope="Number" Text="512" TextChanged="SizeX_ValueChanged" Width="25"></TextBox>
+                <Label Style="{StaticResource texSizeBoxLabel}">y:</Label>
+                <TextBox x:Name="sizeYText" InputScope="Number" Text="512" TextChanged="SizeY_ValueChanged" Width="25" ></TextBox>
             </DockPanel>
 
-            <Label Width="200" FontWeight="Bold">Noise properties</Label>
+            <Label Style="{StaticResource headerLabel}">Noise properties</Label>
             
             <!--<Expander IsExpanded="True">-->
                 <StackPanel>
@@ -92,10 +111,10 @@
                         <Slider x:Name="noiseOffsetY" Value="0" Minimum="0" Maximum="1024" ValueChanged="NoiseOffsetY_ValueChanged"/>
                     </DockPanel>
 
-                <!--Noise scale-->
+                    <!--Noise scale-->
                     <DockPanel>
                         <Label>Scale</Label>
-                        <!--TODO: why does perlin noise seem to require such small scales?-->
+                        <!--TODO: why does the perlin noise implementation seem to require such small scales?-->
                         <Slider x:Name="noiseScale" Value="0.01" Minimum="0.001" Maximum="0.1" ValueChanged="NoiseScale_ValueChanged"/>
                     </DockPanel>
 
@@ -118,25 +137,33 @@
                     </DockPanel>
 
                     <!--Bad hash-->
+                    <!--
                     <DockPanel>
                         <Label>Use bad hash</Label>
                         <CheckBox x:Name="useBadHash" Checked="UseBadHash_Checked" Unchecked="UseBadHash_Unchecked"/>
                     </DockPanel>
+                    -->
                 </StackPanel>
             <!--</Expander>-->
-            
-            <Button Content="Save texture" Click="SaveTexButton_Click"/>
-            <TextBlock x:Name="texSavedNotification" TextWrapping="Wrap"></TextBlock>
+
+            <DockPanel LastChildFill="True">
+                <StackPanel>
+                    <Button Content="Save texture" DockPanel.Dock="Bottom" Click="SaveTexButton_Click"/>
+                    <TextBlock x:Name="texSavedNotification" TextWrapping="Wrap"></TextBlock>
+                </StackPanel>
+            </DockPanel>
         </StackPanel>
 
         <!--Texture canvas-->
-        <DockPanel Margin="50" Grid.Column="1">
+        <DockPanel Margin="20" Grid.Column="1">
             <Viewbox Stretch="Uniform">
-                <Image x:Name="texturePreview"></Image>
+                <Image x:Name="texturePreview" Effect="{StaticResource perlin}">
+                    <!--<Image.Effect>
+                        <shaders:PerlinShaderEffect/>
+                    </Image.Effect>-->
+                </Image>
             </Viewbox>
         </DockPanel>
-
-        
     </Grid>
 
 </Window>

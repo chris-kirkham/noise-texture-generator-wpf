@@ -9,7 +9,19 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Shaders\PerlinShader.ps" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Folder Include="View\" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Shaders\PerlinShader.ps" />
+  </ItemGroup>
+
+  <Target Name="PreBuild" BeforeTargets="PreBuildEvent">
+    <Exec Command="&quot;C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x86\fxc.exe&quot; /O0 /Fc /Zi /T ps_2_0 /Fo &quot;$(SolutionDir)WpfApp1\Shaders\PerlinShader.ps&quot; &quot;$(SolutionDir)WpfApp1\Shaders\PerlinShader.fx&quot;" />
+  </Target>
 
 </Project>

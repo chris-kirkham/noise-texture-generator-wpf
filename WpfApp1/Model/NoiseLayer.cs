@@ -73,7 +73,7 @@ namespace WpfApp1.Model
             }
             else
             {
-                return noise.PerlinRGB(x, y);
+                return noise.PerlinRGB(x, y, maxValue);
             }
         }
 

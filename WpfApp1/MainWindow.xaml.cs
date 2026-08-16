@@ -1,6 +1,9 @@
-﻿using System.IO;
+﻿using System.Drawing;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using WpfApp1.Model;
 using static System.Net.Mime.MediaTypeNames;
@@ -13,14 +16,25 @@ namespace WpfApp1
     public partial class MainWindow : Window
     {
         private const int MaxTextureSize = 4096;
+        private const int DefaultTextureSize = 512;
 
         private NoiseTexGenerator texGenerator;
 
         public MainWindow()
         {
             InitializeComponent();
-            texGenerator = new NoiseTexGenerator(texturePreview);
-            //DataContext = this;
+            SetResourceReference(BackgroundProperty, System.Windows.SystemColors.ControlBrushKey);
+            
+            var initialTexWidth = int.TryParse(sizeXText.Text, out var value) ? value : DefaultTextureSize;
+            var initialTexHeight = int.TryParse(sizeYText.Text, out value) ? value : DefaultTextureSize;
+            texGenerator = new NoiseTexGenerator(
+                texturePreview,
+                initialTexWidth, 
+                initialTexHeight,
+                noiseScale.Value,
+                noiseIntensity.Value);
+            
+            DataContext = this;
         }
 
         private void SizeX_ValueChanged(object sender, TextChangedEventArgs e)
@@ -127,10 +141,34 @@ namespace WpfApp1
 
             if (result == true)
             {
+                //https://github.com/benpollarduk/LoFiEffects.WPF/blob/main/LoFiEffects.WPF.TestApp/MainWindow.xaml.cs
+                //why does this work and not the others?
+                var imageSource = texGenerator.GetImage();
+                int originalWidth = imageSource.PixelWidth;
+                int originalHeight = imageSource.PixelHeight;
+
+                var image = new System.Windows.Controls.Image
+                {
+                    Source = imageSource,
+                    Width = originalWidth,
+                    Height = originalHeight
+                };
+
+                image.Effect = texturePreview.Effect;
+                image.Measure(new System.Windows.Size(originalWidth, originalHeight));
+                image.Arrange(new Rect(0, 0, originalWidth, originalHeight));
+
+                var renderTarget = new System.Windows.Media.Imaging.RenderTargetBitmap(
+                    originalWidth, originalHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+
+                renderTarget.Render(image);
+                Clipboard.SetImage(renderTarget);
+
                 var filename = dialogue.FileName;
                 var fileStream = new FileStream(filename, FileMode.Create);
                 var encoder = new PngBitmapEncoder();
-                encoder.Frames.Add(BitmapFrame.Create(texGenerator.GetImage()));
+                //encoder.Frames.Add(BitmapFrame.Create(texGenerator.GetImage()));
+                encoder.Frames.Add(BitmapFrame.Create(renderTarget));
                 encoder.Save(fileStream);
 
                 texSavedNotification.Text = $"Texture saved at {filename}";

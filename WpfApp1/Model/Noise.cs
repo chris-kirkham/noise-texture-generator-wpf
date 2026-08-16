@@ -44,14 +44,14 @@ namespace WpfApp1.Model
             throw new System.NotImplementedException();
         }
 
-        public Color PerlinRGB(double x, double y)
+        public Color PerlinRGB(double x, double y, int maxValue)
         {
             //* 0.5 + 0.5 to remap from [-1, 1] to [0, 1]
             var r = (perlin.Noise(x, y, seedR) * 0.5) + 0.5;
             var g = (perlin.Noise(x, y, seedG) * 0.5) + 0.5;
             var b = (perlin.Noise(x, y, seedB) * 0.5) + 0.5;
 
-            return Color.FromArgb((int)(r * 255), (int)(g * 255), (int)(b * 255));
+            return Color.FromArgb((int)(r * maxValue), (int)(g * maxValue), (int)(b * maxValue));
         }
 
         public double Perlin(double x, double y)
